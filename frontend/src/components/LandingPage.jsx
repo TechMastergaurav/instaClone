@@ -6,7 +6,7 @@ export default function LandingPage() {
       {/* Left: Image or carousel */}
       <div className="flex-1 bg-gradient-to-br from-pink-200 to-blue-200 flex items-center justify-center">
         <img
-          src="https://www.instagram.com/static/images/homepage/home-phones.png/43cc71bb1b43.png"
+          src="/app-preview.svg"
           alt="App preview"
           className="max-h-[600px] w-auto"
         />
