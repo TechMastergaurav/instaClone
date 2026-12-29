@@ -4,10 +4,21 @@ import getDataUri from "../utils/datauri.js";
 import cloudinary from "../utils/cloudinary.js";
 import jwt from "jsonwebtoken";
 import { Post } from "../models/post.model.js";
+import { isDbConnected } from "../utils/db.js";
+
+const databaseUnavailable = (res) =>
+    res.status(503).json({
+        message: "Database is not connected. Set MONGO_URI in Render and allow Atlas access from 0.0.0.0/0.",
+        success: false,
+    });
 
 // Register a new user
 export const register = async (req, res) => {
     try {
+        if (!isDbConnected()) {
+            return databaseUnavailable(res);
+        }
+
         const { username, email, password } = req.body;
 
         if (!username || !email || !password) {
@@ -17,10 +28,16 @@ export const register = async (req, res) => {
             });
         }
 
-        const existingUser = await User.findOne({ email });
+        const existingUser = await User.findOne({
+            $or: [{ email }, { username }],
+        });
         if (existingUser) {
+            const message =
+                existingUser.email === email
+                    ? "Email already in use. Try another email"
+                    : "Username already taken. Try another username";
             return res.status(400).json({
-                message: "Email already in use. Try another email",
+                message,
                 success: false,
             });
         }
@@ -39,6 +56,12 @@ export const register = async (req, res) => {
         });
     } catch (error) {
         console.error("Error in register:", error);
+        if (error?.code === 11000) {
+            return res.status(400).json({
+                message: "Email or username already in use",
+                success: false,
+            });
+        }
         return res.status(500).json({
             message: "Internal Server Error",
             success: false,
@@ -49,6 +72,10 @@ export const register = async (req, res) => {
 // Login a user
 export const login = async (req, res) => {
     try {
+        if (!isDbConnected()) {
+            return databaseUnavailable(res);
+        }
+
         const { email, password } = req.body;
 
         if (!email || !password) {
@@ -101,6 +128,7 @@ export const login = async (req, res) => {
             .cookie("token", token, {
                 httpOnly: true,
                 sameSite: "strict",
+                secure: true,
                 maxAge: 24 * 60 * 60 * 1000,
             })
             .json({

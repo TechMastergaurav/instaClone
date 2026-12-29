@@ -24,7 +24,7 @@ const Signup = () => {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                withCrendentials: true
+                withCredentials: true
             })
             if (res.data.success) {
                 navigate("/login")
@@ -36,7 +36,7 @@ const Signup = () => {
                 })
             }
         } catch (error) {
-            toast.error(error.response.data.message)
+            toast.error(error.response?.data?.message || "Signup failed")
         } finally {
             setLoading(false);
         }

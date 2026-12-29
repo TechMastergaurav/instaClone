@@ -7,7 +7,7 @@ import userRoute from "./routes/user.routes.js";
 import postRoute from "./routes/post.routes.js";
 import messageRoute from "./routes/message.routes.js";
 
-import connectDB from "./utils/db.js";
+import connectDB, { isDbConnected } from "./utils/db.js";
 import { app, server } from "./socket/socket.js";
 import path from "path"
 
@@ -22,11 +22,19 @@ app.use(cookieParser());
 app.use(urlencoded({ extended: true }));
 
 const corsOptions = {
-  origin: process.env.URL,
+  origin: process.env.URL || "https://instaclone-5pre.onrender.com",
   credentials: true,
 };
 
 app.use(cors(corsOptions));
+
+app.get("/api/health", (req, res) => {
+  const connected = isDbConnected();
+  return res.status(connected ? 200 : 503).json({
+    success: connected,
+    database: connected ? "connected" : "disconnected",
+  });
+});
 
 app.use("/api/v1/user", userRoute);
 app.use("/api/v1/post", postRoute);
