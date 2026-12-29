@@ -20,6 +20,7 @@ const persistConfig = {
   key: 'root',
   version: 1,
   storage,
+  blacklist: ['socketio'],
 }
 
 const rootReducer = combineReducers({
@@ -37,7 +38,8 @@ const store = configureStore({
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
         serializableCheck: {
-          ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+          ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER, 'socket.io/setSocket'],
+          ignoredPaths: ['socketio.socket'],
         },
       }),
 })

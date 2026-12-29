@@ -13,7 +13,7 @@ import { io } from 'socket.io-client'
 import { useDispatch, useSelector } from 'react-redux'
 
 import { setSocket } from './redux/socketSlice'
-import { setOnlineUsers } from './redux/chatSlice'
+import { addMessage, removeMessage, setOnlineUsers } from './redux/chatSlice'
 
 function App() {
   const {user}= useSelector(store=>store.auth)
@@ -26,12 +26,19 @@ function App() {
         query:{
         userId:user?._id
         },
-        trasnports:['websocket']
+        transports:['websocket', 'polling'],
+        withCredentials: true,
       })
 
       dispatch(setSocket(socketio))
       socketio.on('getOnlineUsers',(onlineUsers)=>{
         dispatch(setOnlineUsers(onlineUsers))
+      });
+      socketio.on('newMessage', (newMessage) => {
+        dispatch(addMessage(newMessage))
+      });
+      socketio.on('messageDeleted', (messageId) => {
+        dispatch(removeMessage(messageId))
       });
       return () =>{
         socketio.close();

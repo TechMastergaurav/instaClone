@@ -30,6 +30,10 @@ export const sendMessage = async (req,res) => {
       if(receiverSocketId){
         io.to(receiverSocketId).emit('newMessage',newMessage)
       }
+      const senderSocketId = getRecieverSocketId(senderId);
+      if(senderSocketId && senderSocketId !== receiverSocketId){
+        io.to(senderSocketId).emit('newMessage',newMessage)
+      }
       return res.status(201).json({
         success:true,
         newMessage

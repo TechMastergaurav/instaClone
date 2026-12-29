@@ -61,8 +61,14 @@ const Messages = ({ selectedUser }) => {
         </div>
       </div>
       <div className='flex flex-col gap-3'>
-        {messages && messages.map((msg) => {
-          const isSentByUser = msg.senderId === user?._id;
+        {messages && messages.filter((msg) => {
+          const sender = msg.senderId?.toString?.() || msg.senderId;
+          const receiver = msg.receiverId?.toString?.() || msg.receiverId;
+          const me = user?._id?.toString?.() || user?._id;
+          const other = selectedUser?._id?.toString?.() || selectedUser?._id;
+          return (sender === me && receiver === other) || (sender === other && receiver === me);
+        }).map((msg) => {
+          const isSentByUser = (msg.senderId?.toString?.() || msg.senderId) === (user?._id?.toString?.() || user?._id);
           return (
             <div
               key={msg._id}
